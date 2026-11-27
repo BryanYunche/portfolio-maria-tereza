@@ -1,0 +1,232 @@
+---
+// Mapa interativo do Pará com os locais dos trabalhos.
+// O MapLibre só é baixado quando a seção aparece na tela.
+export interface Ponto {
+  titulo: string;
+  curto: string;
+  local: string;
+  coords: [number, number];
+  miniatura?: string;
+  ampliada?: string;
+}
+interface Props {
+  pontos: Ponto[];
+}
+const { pontos } = Astro.props;
+---
+
+<div class="mapa-para" data-pontos={JSON.stringify(pontos)}>
+  <div class="mapa-canvas" role="region" aria-label="Mapa interativo do Pará com os locais dos trabalhos"></div>
+  <p class="mapa-carregando">Carregando mapa…</p>
+  <noscript><p class="mapa-carregando">Ative o JavaScript para ver o mapa interativo. Os mapas estão na galeria abaixo.</p></noscript>
+</div>
+<ul class="mapa-lugares" aria-label="Ir para um lugar no mapa">
+  {
+    pontos.map((p, i) => (
+      <li>
+        <button type="button" data-i={i} disabled>
+          {p.curto}
+        </button>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  const caixa = document.querySelector<HTMLElement>('.mapa-para');
+  if (caixa) {
+    const iniciar = async () => {
+      const [mod] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
+      // O pacote é UMD: dependendo do build, a API vem em `default` ou direto no módulo.
+      const maplibregl = ((mod as any).default ?? mod) as typeof import('maplibre-gl');
+      const pontos = JSON.parse(caixa.dataset.pontos!) as {
+        titulo: string;
+        local: string;
+        coords: [number, number];
+        miniatura?: string;
+        ampliada?: string;
+      }[];
+      const escuro = matchMedia('(prefers-color-scheme: dark)').matches;
+      const mapa = new maplibregl.Map({
+        container: caixa.querySelector<HTMLElement>('.mapa-canvas')!,
+        style: `https://tiles.openfreemap.org/styles/${escuro ? 'dark' : 'positron'}`,
+        // Enquadra a região dos trabalhos (do Xingu ao litoral nordeste do Pará)
+        bounds: [
+          [-53.2, -4.0],
+          [-46.9, 0.3],
+        ],
+        fitBoundsOptions: { padding: 24 },
+        cooperativeGestures: true,
+        attributionControl: { compact: true },
+      });
+      mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      mapa.on('load', () => caixa.querySelector('.mapa-carregando')?.remove());
+      const marcadores: InstanceType<typeof maplibregl.Marker>[] = [];
+
+      for (const p of pontos) {
+        const pino = document.createElement('button');
+        pino.type = 'button';
+        pino.className = p.ampliada ? 'pino' : 'pino projeto';
+        pino.setAttribute('aria-label', p.titulo);
+
+        const conteudo = document.createElement('div');
+        conteudo.className = 'popup';
+        if (p.miniatura) {
+          const img = document.createElement('img');
+          img.src = p.miniatura;
+          img.alt = '';
+          conteudo.append(img);
+        }
+        const h = document.createElement('strong');
+        h.textContent = p.titulo;
+        const l = document.createElement('span');
+        l.textContent = p.local;
+        conteudo.append(h, l);
+        if (p.ampliada) {
+          const ver = document.createElement('button');
+          ver.type = 'button';
+          ver.textContent = 'Ver mapa';
+          ver.addEventListener('click', () =>
+            document.dispatchEvent(new CustomEvent('abrir-mapa', { detail: { src: p.ampliada, titulo: p.titulo } })),
+          );
+          conteudo.append(ver);
+        }
+
+        marcadores.push(
+          new maplibregl.Marker({ element: pino })
+            .setLngLat(p.coords)
+            .setPopup(new maplibregl.Popup({ offset: 12, maxWidth: '240px' }).setDOMContent(conteudo))
+            .addTo(mapa),
+        );
+      }
+
+      // Lista de lugares: aproxima o mapa e abre o popup (resolve pontos sobrepostos perto de Belém)
+      document.querySelectorAll<HTMLButtonElement>('.mapa-lugares button').forEach((b) => {
+        b.disabled = false;
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.i);
+          marcadores.forEach((m) => m.getPopup()?.isOpen() && m.togglePopup());
+          mapa.flyTo({ center: pontos[i].coords, zoom: 8.5, duration: 1200 });
+          mapa.once('moveend', () => marcadores[i].togglePopup());
+        });
+      });
+    };
+
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) {
+          obs.disconnect();
+          iniciar().catch((erro) => {
+            console.error('Mapa interativo:', erro);
+            const aviso = caixa.querySelector('.mapa-carregando');
+            if (aviso) aviso.textContent = 'Não foi possível carregar o mapa agora. Veja os trabalhos na galeria abaixo.';
+          });
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    obs.observe(caixa);
+  }
+</script>
+
+<style is:global>
+  .mapa-para {
+    position: relative;
+    height: min(70vh, 560px);
+    min-height: 380px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .mapa-canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .mapa-carregando {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 16px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .mapa-lugares {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mapa-lugares button {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: 500 0.82rem Inter, system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .mapa-lugares button:hover:not(:disabled) {
+    border-color: var(--acai);
+    color: var(--acai);
+  }
+  .mapa-lugares button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .pino {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: var(--acai);
+    box-shadow: 0 0 0 4px rgb(91 42 78 / 0.25);
+    cursor: pointer;
+    padding: 0;
+  }
+  .pino.projeto {
+    background: var(--floresta);
+    box-shadow: 0 0 0 4px rgb(31 92 63 / 0.25);
+  }
+  .pino:focus-visible {
+    outline: 3px solid var(--igarape);
+  }
+  .maplibregl-popup-content {
+    padding: 10px;
+    border-radius: 10px;
+    font-family: Inter, system-ui, sans-serif;
+    color: #1f2a24;
+  }
+  .popup {
+    display: grid;
+    gap: 4px;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+  .popup img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 6px;
+    margin-bottom: 4px;
+  }
+  .popup span {
+    color: #2b6f8f;
+  }
+  .popup button {
+    margin-top: 6px;
+    justify-self: start;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    background: #5b2a4e;
+    color: #fff;
+    font: 500 0.82rem Inter, system-ui, sans-serif;
+    cursor: pointer;
+  }
+</style>

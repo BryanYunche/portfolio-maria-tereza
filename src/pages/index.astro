@@ -1,0 +1,907 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Topografia from '../components/Topografia.astro';
+import MapaPara, { type Ponto } from '../components/MapaPara.astro';
+import { mapas } from '../data/mapas';
+import { producao, resumos } from '../data/producao';
+import { atividadesVisiveis } from '../data/atividades';
+import capa from '../assets/mapas/inhagapi-uso-cobertura.jpg';
+
+const contato = {
+  email: 'rodriguesmariaterezapaes@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/maria-tereza-paes-56b010303/',
+  lattes: 'http://lattes.cnpq.br/7657459212171861',
+};
+
+const titulo = 'Maria Tereza Paes — Geógrafa · Geoprocessamento e Cartografia';
+const descricao =
+  'Geógrafa formada pela UFPA, com geoprocessamento e cartografia na Amazônia: uso e cobertura da terra, cartografia participativa, sensoriamento remoto e o Zoneamento Ecológico-Econômico do Marajó.';
+
+const og = await getImage({ src: capa, width: 1200, format: 'jpg' });
+const ogUrl = new URL(og.src, Astro.site ?? Astro.url).href;
+
+// Versões ampliadas (lightbox) e miniaturas (popup do mapa interativo)
+const ampliadas = await Promise.all(
+  mapas.map((m) => getImage({ src: m.imagem, width: Math.min(m.imagem.width, 1600), format: 'webp' })),
+);
+const miniaturas = await Promise.all(mapas.map((m) => getImage({ src: m.imagem, width: 400, format: 'webp' })));
+
+const pontos: Ponto[] = [
+  ...mapas.map((m, i) => ({
+    titulo: m.titulo,
+    curto: m.curto,
+    local: m.local,
+    coords: m.coords,
+    miniatura: miniaturas[i].src,
+    ampliada: ampliadas[i].src,
+  })),
+  {
+    titulo: 'Zoneamento Ecológico-Econômico do Marajó (projeto em andamento)',
+    curto: 'Marajó (ZEE)',
+    local: 'Arquipélago do Marajó — PA',
+    coords: [-49.6, -0.9],
+  },
+];
+
+const numeros = [
+  { valor: `${mapas.length}`, rotulo: 'mapas no portfólio' },
+  { valor: '14', rotulo: 'mapas técnicos registrados' },
+  { valor: '6', rotulo: 'trabalhos em congressos' },
+  { valor: '2023', rotulo: 'mapeando o Pará desde' },
+];
+
+const experiencia = [
+  {
+    periodo: '2026 – atual',
+    cargo: 'Bolsista — Zoneamento Ecológico-Econômico do Marajó',
+    lugar: 'LAIT/UFPA · financiado pelo IDEFLOR-bio',
+    texto:
+      'Produtos cartográficos, dados vetoriais e tabelas de atributos, e geoprocessamento de imagens de satélite Sentinel e Landsat no Laboratório de Análises de Imagens do Trópico Úmido.',
+  },
+  {
+    periodo: '2025',
+    cargo: 'Bolsista PIBIC Fapespa',
+    lugar: 'NUMA/UFPA',
+    texto:
+      'Projeto "Elaboração de materiais cartográficos para as disciplinas Estudos Amazônicos, Educação Ambiental e Geografia": mapas didáticos para fortalecer o ensino da Amazônia e a identidade regional nas escolas públicas do Pará.',
+  },
+  {
+    periodo: '2023 – 2024',
+    cargo: 'Estagiária bolsista PROAD',
+    lugar: 'LARC — NUMA/UFPA',
+    texto:
+      'Elaboração de mapas, operações com arquivos vetoriais, georreferenciamento de imagens e geoprocessamento para projetos do NUMA, dissertações do PPGEDAM e artigos do PROFIMA.',
+  },
+];
+
+const habilidades = [
+  'ArcGIS',
+  'QGIS',
+  'Google Earth Engine',
+  'Sentinel e Landsat',
+  'Sensoriamento remoto',
+  'Georreferenciamento',
+  'Geoprocessamento',
+  'Cartografia participativa',
+  'Philcarto',
+  'Dados vetoriais e atributos',
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <meta name="theme-color" content="#1f5c3f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <nav class="topo" aria-label="Seções">
+      <div class="wrap topo-in">
+        <a class="marca" href="#inicio">MT<span>·</span>Paes</a>
+        <ul>
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#territorio">Mapa</a></li>
+          <li><a href="#mapas">Trabalhos</a></li>
+          <li><a href="#producao">Produção</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <header class="hero" id="inicio">
+      <Topografia />
+      <div class="wrap hero-in">
+        <p class="eyebrow">Geógrafa · UFPA · Belém do Pará</p>
+        <h1>Maria Tereza<br />Rodrigues Paes</h1>
+        <p class="lead">
+          Geoprocessamento e cartografia na Amazônia. Transformo dados de satélite, campo e comunidade em
+          mapas que ajudam a entender o território paraense.
+        </p>
+        <nav class="acoes" aria-label="Links principais">
+          <a class="btn primario" href="#mapas">Ver trabalhos</a>
+          <a class="btn" href={contato.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn" href={contato.lattes} target="_blank" rel="noopener">Currículo Lattes</a>
+        </nav>
+        <ul class="numeros">
+          {
+            numeros.map((n) => (
+              <li>
+                <strong>{n.valor}</strong>
+                <span>{n.rotulo}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </header>
+
+    <main>
+      <section class="wrap grade-2 revela" id="sobre">
+        <div>
+          <h2>Sobre</h2>
+          <p>
+            Geógrafa formada pela Faculdade de Geografia e Cartografia da Universidade Federal do Pará
+            (2026). Desde 2023 produz mapas para pesquisas do Núcleo de Meio Ambiente (NUMA/UFPA). Hoje
+            trabalha no <strong>Zoneamento Ecológico-Econômico do Marajó</strong>, no Laboratório de
+            Análises de Imagens do Trópico Úmido (LAIT).
+          </p>
+          <p>
+            No TCC analisou a <em>fragilidade ambiental e a vulnerabilidade social na Bacia Hidrográfica
+            do Paracuri</em>, em Icoaraci. Tem interesse especial por cartografia social e ambiental e pelo
+            ensino da Amazônia por meio de mapas.
+          </p>
+        </div>
+        <div>
+          <h2>Ferramentas</h2>
+          <ul class="tags">
+            {habilidades.map((h) => <li>{h}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <div class="rio-divisor" aria-hidden="true">
+        <svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 20 C 150 0, 300 40, 450 20 S 750 0, 900 20 S 1100 40, 1200 18" /></svg>
+      </div>
+
+      <section class="wrap revela" id="experiencia">
+        <h2>Experiência</h2>
+        <ol class="linha">
+          {
+            experiencia.map((e) => (
+              <li>
+                <span class="periodo">{e.periodo}</span>
+                <h3>{e.cargo}</h3>
+                <p class="lugar">{e.lugar}</p>
+                <p>{e.texto}</p>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h3 class="sub-h">Formação</h3>
+        <ul class="formacao">
+          <li>
+            <strong>Graduação em Geografia</strong> · UFPA, 2022–2026 · bolsista Fapespa. TCC orientado
+            pelo Prof. Dr. Daniel Araújo Sombra Soares.
+          </li>
+          <li><strong>Mapeamento e Geoprocessamento com QGIS</strong> · UNESPAR, 40 h, 2025</li>
+          <li><strong>Aprendendo e criando com Philcarto</strong> · UNESPAR, 20 h, 2025</li>
+        </ul>
+      </section>
+
+      <section class="territorio revela" id="territorio">
+        <div class="wrap">
+          <h2>Onde estão os trabalhos</h2>
+          <p class="sub">
+            Do Marajó ao Xingu. Clique em um ponto para ver o mapa produzido naquele lugar.
+            <span class="legenda-pinos"><i class="p-acai"></i> mapa no portfólio <i class="p-floresta"></i> projeto em andamento</span>
+          </p>
+          <MapaPara pontos={pontos} />
+        </div>
+      </section>
+
+      <section class="mapas-sec" id="mapas">
+        <div class="wrap">
+          <h2>Portfólio de mapas</h2>
+          <p class="sub">Clique em um mapa para ampliar.</p>
+          <ul class="mapas">
+            {
+              mapas.map((m, i) => (
+                <li class="card revela">
+                  <button
+                    class="abrir"
+                    type="button"
+                    data-src={ampliadas[i].src}
+                    data-titulo={m.titulo}
+                    aria-label={`Ampliar: ${m.titulo}`}
+                  >
+                    <Image
+                      src={m.imagem}
+                      alt={m.titulo}
+                      widths={[400, 700]}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 360px"
+                      loading={i < 3 ? 'eager' : 'lazy'}
+                    />
+                  </button>
+                  <div class="info">
+                    <p class="meta">
+                      {m.tema}
+                      {m.ano && <span> · {m.ano}</span>}
+                    </p>
+                    <h3>{m.titulo}</h3>
+                    <p class="local">{m.local}</p>
+                    <p>{m.descricao}</p>
+                    <p class="fontes">Fontes: {m.fontes}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="wrap revela" id="producao">
+        <h2>Produção acadêmica</h2>
+        <ul class="producao">
+          {
+            producao.map((p) => (
+              <li>
+                <span class="ano">{p.ano}</span>
+                <div>
+                  <p class="meta">{p.tipo}</p>
+                  <h3>{p.titulo}</h3>
+                  <p class="onde">{p.onde}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+        <details class="resumos">
+          <summary>Mais {resumos.length} resumos publicados em anais</summary>
+          <ul>
+            {resumos.map((r) => <li>{r}</li>)}
+          </ul>
+        </details>
+      </section>
+
+      <section class="wrap revela" id="eventos">
+        <h2>Eventos e voluntariado</h2>
+        <ul class="atividades">
+          {
+            atividadesVisiveis.map((a) => (
+              <li class={a.rascunho ? 'rascunho' : ''}>
+                <p class="meta">
+                  {a.tipo} · {a.ano}
+                  {a.rascunho && <em> (rascunho, só aparece em dev)</em>}
+                </p>
+                <h3>{a.nome}</h3>
+                <p>{a.papel}</p>
+                {a.local && <p class="onde">{a.local}</p>}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="contato revela" id="contato">
+        <div class="wrap">
+          <h2>Vamos conversar?</h2>
+          <p>Disponível para trabalhos, projetos de pesquisa e consultorias em geoprocessamento e cartografia.</p>
+          <nav class="acoes" aria-label="Contato">
+            <a class="btn primario" href={`mailto:${contato.email}`}>{contato.email}</a>
+            <a class="btn" href={contato.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn" href={contato.lattes} target="_blank" rel="noopener">Lattes</a>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap rodape">
+      <p>© {new Date().getFullYear()} Maria Tereza Rodrigues Paes · Belém do Pará</p>
+    </footer>
+
+    <dialog id="lightbox" aria-label="Mapa ampliado">
+      <button class="fechar" type="button" aria-label="Fechar">×</button>
+      <img alt="" />
+      <p class="legenda"></p>
+    </dialog>
+
+    <script>
+      // Lightbox
+      const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+      const img = dlg.querySelector('img')!;
+      const legenda = dlg.querySelector('.legenda')!;
+      const abrir = (src: string, titulo: string) => {
+        img.src = src;
+        img.alt = titulo;
+        legenda.textContent = titulo;
+        dlg.showModal();
+      };
+      document
+        .querySelectorAll<HTMLButtonElement>('.abrir')
+        .forEach((b) => b.addEventListener('click', () => abrir(b.dataset.src!, b.dataset.titulo!)));
+      document.addEventListener('abrir-mapa', (e) => {
+        const { src, titulo } = (e as CustomEvent).detail;
+        abrir(src, titulo);
+      });
+      dlg.querySelector('.fechar')!.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+
+      // Entrada suave das seções
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('anima');
+        const obs = new IntersectionObserver(
+          (entradas) =>
+            entradas.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('visivel');
+                obs.unobserve(e.target);
+              }
+            }),
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        document.querySelectorAll('.revela').forEach((el) => obs.observe(el));
+      }
+    </script>
+
+    <style is:global>
+      :root {
+        --bg: #f7f4ec;
+        --surface: #ffffff;
+        --ink: #1f2a24;
+        --muted: #5d6b62;
+        --line: #ddd6c6;
+        --contorno: #d9d0bb;
+        --floresta: #1f5c3f;
+        --igarape: #2b6f8f;
+        --acai: #5b2a4e;
+        --acai-ink: #ffffff;
+        --sand: #ece4d0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111713;
+          --surface: #19211c;
+          --ink: #e8ece6;
+          --muted: #a3b0a6;
+          --line: #2c3a31;
+          --contorno: #25322a;
+          --floresta: #7cc79a;
+          --igarape: #7cc0dd;
+          --acai: #c98bb5;
+          --acai-ink: #1a0f17;
+          --sand: #1d2620;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 64px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 1rem/1.65 Inter, system-ui, sans-serif;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Fraunces, Georgia, serif;
+        line-height: 1.15;
+        margin: 0 0 0.6em;
+      }
+      h2 {
+        font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+      }
+      h3 {
+        font-size: 1.15rem;
+      }
+      p {
+        margin: 0 0 1em;
+      }
+      a {
+        color: var(--floresta);
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      section {
+        padding: 72px 0;
+      }
+      section.wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      /* Navegação */
+      .topo {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topo-in {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        gap: 16px;
+      }
+      .marca {
+        font-family: Fraunces, Georgia, serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-decoration: none;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .marca span {
+        color: var(--acai);
+      }
+      .topo ul {
+        list-style: none;
+        display: flex;
+        gap: 18px;
+        margin: 0;
+        padding: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .topo a:not(.marca) {
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .topo a:not(.marca):hover {
+        color: var(--ink);
+      }
+      @media (max-width: 560px) {
+        .topo ul li:nth-child(1),
+        .topo ul li:nth-child(4) {
+          display: none;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 88px 0 96px;
+      }
+      .hero-in {
+        position: relative;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--igarape);
+      }
+      h1 {
+        font-size: clamp(2.5rem, 8.5vw, 4.8rem);
+        letter-spacing: -0.01em;
+      }
+      .lead {
+        max-width: 36rem;
+        font-size: 1.15rem;
+        color: var(--muted);
+      }
+      .acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 11px 20px;
+        border: 1px solid var(--floresta);
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 500;
+        background: var(--surface);
+        overflow-wrap: anywhere;
+        transition: transform 0.15s;
+      }
+      .btn.primario {
+        background: var(--acai);
+        border-color: var(--acai);
+        color: var(--acai-ink);
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .numeros {
+        list-style: none;
+        padding: 0;
+        margin: 48px 0 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 720px;
+      }
+      @media (min-width: 720px) {
+        .numeros {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .numeros li {
+        background: color-mix(in srgb, var(--surface) 80%, transparent);
+        backdrop-filter: blur(4px);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .numeros strong {
+        display: block;
+        font: 700 2rem/1 Fraunces, Georgia, serif;
+        color: var(--acai);
+      }
+      .numeros span {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      /* Divisor em forma de rio */
+      .rio-divisor svg {
+        display: block;
+        width: 100%;
+        height: 40px;
+      }
+      .rio-divisor path {
+        fill: none;
+        stroke: var(--igarape);
+        stroke-width: 3;
+        opacity: 0.35;
+      }
+
+      .grade-2 {
+        display: grid;
+        gap: 40px;
+      }
+      @media (min-width: 820px) {
+        .grade-2 {
+          grid-template-columns: 3fr 2fr;
+        }
+      }
+      .tags {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tags li {
+        background: var(--sand);
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 0.92rem;
+      }
+
+      /* Linha do tempo */
+      .linha {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        border-left: 2px solid var(--line);
+      }
+      .linha li {
+        position: relative;
+        padding: 0 0 28px 24px;
+        max-width: 46rem;
+      }
+      .linha li::before {
+        content: '';
+        position: absolute;
+        left: -7px;
+        top: 6px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--floresta);
+      }
+      .linha li:first-child::before {
+        background: var(--acai);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--acai) 25%, transparent);
+      }
+      .periodo {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--igarape);
+      }
+      .linha h3 {
+        margin-bottom: 0.2em;
+      }
+      .lugar {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--floresta);
+        margin-bottom: 0.5em;
+      }
+      .linha p:last-child {
+        color: var(--muted);
+      }
+      .sub-h {
+        margin-top: 24px;
+      }
+      .formacao {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+      .formacao li {
+        margin-bottom: 6px;
+      }
+      .formacao strong {
+        color: var(--ink);
+      }
+
+      /* Território */
+      .territorio {
+        padding-top: 32px;
+      }
+      .legenda-pinos {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 8px;
+        font-size: 0.85rem;
+        flex-wrap: wrap;
+      }
+      .legenda-pinos i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .p-acai {
+        background: var(--acai);
+      }
+      .p-floresta {
+        background: var(--floresta);
+        margin-left: 8px;
+      }
+
+      /* Galeria */
+      .mapas-sec {
+        background: var(--sand);
+      }
+      .sub {
+        color: var(--muted);
+      }
+      .mapas {
+        list-style: none;
+        padding: 0;
+        margin: 24px 0 0;
+        display: grid;
+        gap: 24px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+      }
+      .card {
+        background: var(--surface);
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+      }
+      .abrir {
+        all: unset;
+        cursor: zoom-in;
+        display: block;
+        aspect-ratio: 4 / 3;
+        background: #fff;
+        overflow: hidden;
+      }
+      .abrir:focus-visible {
+        outline: 3px solid var(--igarape);
+        outline-offset: -3px;
+      }
+      .abrir img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        transition: transform 0.4s;
+      }
+      .abrir:hover img {
+        transform: scale(1.04);
+      }
+      .info {
+        padding: 18px 20px 20px;
+        font-size: 0.95rem;
+      }
+      .meta {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 600;
+        color: var(--floresta);
+        margin-bottom: 6px;
+      }
+      .local {
+        color: var(--igarape);
+        font-weight: 500;
+        margin-top: -0.4em;
+      }
+      .fontes {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      /* Produção */
+      .producao {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 4px;
+      }
+      .producao li {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        gap: 16px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .producao .ano {
+        font: 700 1.3rem/1.2 Fraunces, Georgia, serif;
+        color: var(--acai);
+      }
+      .producao h3 {
+        font-size: 1.05rem;
+        margin-bottom: 0.3em;
+      }
+      .onde {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 0;
+      }
+      .resumos {
+        margin-top: 20px;
+        color: var(--muted);
+      }
+      .resumos summary {
+        cursor: pointer;
+        font-weight: 500;
+        color: var(--floresta);
+      }
+
+      /* Eventos */
+      .atividades {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+      }
+      .atividades li {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--igarape);
+        border-radius: 10px;
+        padding: 18px 20px;
+      }
+      .atividades li p:not(.meta):not(.onde) {
+        margin-bottom: 0.4em;
+      }
+      .atividades li.rascunho {
+        border-style: dashed;
+        border-left-color: var(--acai);
+        opacity: 0.75;
+      }
+
+      /* Contato */
+      .contato {
+        background: var(--floresta);
+        color: #fff;
+      }
+      .contato p {
+        color: rgb(255 255 255 / 0.85);
+      }
+      .contato .btn {
+        background: transparent;
+        border-color: rgb(255 255 255 / 0.6);
+        color: #fff;
+      }
+      .contato .btn.primario {
+        background: #fff;
+        border-color: #fff;
+        color: #1f5c3f;
+      }
+      @media (prefers-color-scheme: dark) {
+        .contato {
+          background: #173f2c;
+        }
+      }
+
+      .rodape {
+        padding: 24px 16px 40px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      /* Animação de entrada */
+      .anima .revela {
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .anima .revela.visivel {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* Lightbox */
+      dialog {
+        border: none;
+        padding: 0;
+        max-width: min(96vw, 1100px);
+        max-height: 94vh;
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 10px;
+      }
+      dialog::backdrop {
+        background: rgb(0 0 0 / 0.8);
+      }
+      dialog img {
+        display: block;
+        max-width: 100%;
+        max-height: calc(94vh - 56px);
+        margin: 0 auto;
+        background: #fff;
+      }
+      .legenda {
+        margin: 0;
+        padding: 12px 16px;
+        font-size: 0.9rem;
+      }
+      .fechar {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        background: rgb(0 0 0 / 0.6);
+        color: #fff;
+        font-size: 1.6rem;
+        cursor: pointer;
+      }
+    </style>
+  </body>
+</html>
