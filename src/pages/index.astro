@@ -13,12 +13,47 @@ const contato = {
   lattes: 'http://lattes.cnpq.br/7657459212171861',
 };
 
-const titulo = 'Maria Tereza Paes — Geógrafa · Geoprocessamento e Cartografia';
+const titulo = 'Maria Tereza Rodrigues Paes — Geógrafa | Geoprocessamento e Cartografia';
 const descricao =
-  'Geógrafa formada pela UFPA, com geoprocessamento e cartografia na Amazônia: uso e cobertura da terra, cartografia participativa, sensoriamento remoto e o Zoneamento Ecológico-Econômico do Marajó.';
+  'Maria Tereza Rodrigues Paes é geógrafa formada pela UFPA, em Belém do Pará. Portfólio de mapas de geoprocessamento e cartografia na Amazônia: uso e cobertura da terra, cartografia participativa, sensoriamento remoto e o ZEE do Marajó.';
 
 const og = await getImage({ src: capa, width: 1200, format: 'jpg' });
 const ogUrl = new URL(og.src, Astro.site ?? Astro.url).href;
+const canonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+
+// Dados estruturados (schema.org): dizem ao Google quem é a pessoa e quais perfis são dela.
+const pessoa = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Maria Tereza Rodrigues Paes',
+  alternateName: ['Maria Tereza Paes', 'PAES, M. T. R.'],
+  url: canonica,
+  image: ogUrl,
+  jobTitle: 'Geógrafa',
+  description: descricao,
+  email: `mailto:${contato.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Belém', addressRegion: 'PA', addressCountry: 'BR' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidade Federal do Pará', alternateName: 'UFPA' },
+  hasCredential: {
+    '@type': 'EducationalOccupationalCredential',
+    credentialCategory: 'degree',
+    name: 'Graduação em Geografia',
+    recognizedBy: { '@type': 'CollegeOrUniversity', name: 'Universidade Federal do Pará' },
+  },
+  knowsAbout: [
+    'Geografia',
+    'Geoprocessamento',
+    'Cartografia',
+    'Cartografia participativa',
+    'Sensoriamento remoto',
+    'Georreferenciamento',
+    'ArcGIS',
+    'QGIS',
+    'Google Earth Engine',
+    'Amazônia',
+  ],
+  sameAs: [contato.linkedin, contato.lattes, 'https://busca-cv-lattes.cnpq.br/curriculo/7657459212171861'],
+};
 
 // Versões ampliadas (lightbox) e miniaturas (popup do mapa interativo)
 const ampliadas = await Promise.all(
@@ -96,7 +131,17 @@ const habilidades = [
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
     <meta name="theme-color" content="#1f5c3f" />
-    <meta property="og:type" content="website" />
+    <meta name="author" content="Maria Tereza Rodrigues Paes" />
+    <link rel="canonical" href={canonica} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Maria Tereza Rodrigues Paes" />
+    <meta property="profile:first_name" content="Maria Tereza" />
+    <meta property="profile:last_name" content="Rodrigues Paes" />
+    <meta property="og:image:alt" content="Mapa de uso e cobertura da terra da Bacia do Rio Inhagapi, elaborado por Maria Tereza Paes" />
+    <script type="application/ld+json" set:html={JSON.stringify(pessoa)} />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
     <meta property="og:image" content={ogUrl} />
@@ -232,7 +277,7 @@ const habilidades = [
                   >
                     <Image
                       src={m.imagem}
-                      alt={m.titulo}
+                      alt={`${m.titulo}, mapa elaborado por Maria Tereza Paes`}
                       widths={[400, 700]}
                       sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 360px"
                       loading={i < 3 ? 'eager' : 'lazy'}
